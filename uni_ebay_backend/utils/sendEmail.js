@@ -17,7 +17,7 @@ export const sendVerificationEmail = async (email, token) => {
         <a href="${url}" style="display: inline-block; background: #2DD4BF; color: #0D3D3A; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; margin: 16px 0;">
           Verify Email
         </a>
-        <p style="color: #9ca3af; font-size: 13px;">This link expires in 24 hours.</p>
+        <p style="color: #4F6B69; font-size: 13px;">This link expires in 24 hours.</p>
       </div>
     `
   })
@@ -36,7 +36,7 @@ export const sendResetEmail = async (email, token) => {
         <a href="${url}" style="display: inline-block; background: #2DD4BF; color: #0D3D3A; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500; margin: 16px 0;">
           Reset Password
         </a>
-        <p style="color: #9ca3af; font-size: 13px;">This link expires in 1 hour. If you didn't request this, ignore this email.</p>
+        <p style="color: #4F6B69; font-size: 13px;">This link expires in 1 hour. If you didn't request this, ignore this email.</p>
       </div>
     `
   })

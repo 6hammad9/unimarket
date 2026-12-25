@@ -27,6 +27,15 @@ export const optionalAuth = (req, res, next) => {
   next()
 }
 
+// For the account forms: every value must be plain text. With a list of two addresses,
+// the reset link of one person would also be sent to the other one.
+export const onlyText = (req, res, next) => {
+  const values = Object.values(req.body || {})
+  const isText = values.every((value) => typeof value === 'string' || value === null)
+  if (!isText) return res.status(400).json({ message: 'Invalid input' })
+  next()
+}
+
 export const adminOnly = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id)

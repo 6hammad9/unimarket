@@ -2,6 +2,7 @@ import User from '../models/User.js'
 import Listing from '../models/Listing.js'
 import { v2 as cloudinary } from 'cloudinary'
 import University from '../models/University.js'
+import { plainText } from '../utils/plainText.js'
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -44,7 +45,7 @@ export const adminSearch = async (req, res) => {
       return res.json({ listings: [], users: [], universities: [] })
     }
 
-    const regex = { $regex: q, $options: 'i' }
+    const regex = { $regex: plainText(q), $options: 'i' }
 
     const [listings, users, universities] = await Promise.all([
       Listing.find({ title: regex })

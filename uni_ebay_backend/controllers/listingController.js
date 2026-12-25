@@ -1,6 +1,7 @@
 import Listing from '../models/Listing.js'
 import User from '../models/User.js'
 import { v2 as cloudinary } from 'cloudinary'
+import { plainText } from '../utils/plainText.js'
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -15,12 +16,12 @@ export const getListings = async (req, res) => {
 
     let filter = { sold: false }
     if (category) filter.category = category
-    if (search) filter.title = { $regex: search, $options: 'i' }
+    if (search) filter.title = { $regex: plainText(search), $options: 'i' }
     if (university) filter.university = university
 
     if (city) {
       const { default: University } = await import('../models/University.js')
-      const unis = await University.find({ city: { $regex: city, $options: 'i' } })
+      const unis = await University.find({ city: { $regex: plainText(city), $options: 'i' } })
       filter.university = { $in: unis.map(u => u._id) }
     }
 

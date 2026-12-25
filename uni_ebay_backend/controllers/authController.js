@@ -3,17 +3,15 @@ import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 import User from '../models/User.js'
 import { sendVerificationEmail, sendResetEmail } from '../utils/sendEmail.js'
+import { isStrongPassword, PASSWORD_MESSAGE } from '../utils/password.js'
 
 export const register = async (req, res) => {
   try {
     const { name, email, password, phone, university } = req.body
 
     // Password strength check
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/
-    if (!passwordRegex.test(password)) {
-      return res.status(400).json({
-        message: 'Password must be at least 8 characters and include uppercase, lowercase, number and special character (@$!%*?&)'
-      })
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_MESSAGE })
     }
 
     const existingUser = await User.findOne({ email })
@@ -146,7 +144,8 @@ export const forgotPassword = async (req, res) => {
     user.resetPasswordExpiry = resetPasswordExpiry
     await user.save()
 
-    await sendResetEmail(email, resetToken)
+    // Always to the address saved in the account, never to an address from the request
+    await sendResetEmail(user.email, resetToken)
 
     res.json({ message: 'Password reset link sent to your email.' })
 
@@ -160,11 +159,8 @@ export const resetPassword = async (req, res) => {
     const { token } = req.params
     const { password } = req.body
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
-    if (!passwordRegex.test(password)) {
-      return res.status(400).json({
-        message: 'Password must be at least 8 characters and include uppercase, lowercase, number and special character'
-      })
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({ message: PASSWORD_MESSAGE })
     }
 
     const user = await User.findOne({

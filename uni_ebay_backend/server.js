@@ -18,6 +18,7 @@ const app = express()
 app.use(cors({
   origin: [
     'http://localhost:5000',
+    'http://localhost:5173', // frontend on your own computer (npm run dev)
     'https://unimarket-xi.vercel.app'
   ],
   credentials: true

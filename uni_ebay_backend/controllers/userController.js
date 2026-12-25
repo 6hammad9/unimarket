@@ -1,5 +1,6 @@
 import User from '../models/User.js'
 import bcrypt from 'bcryptjs'
+import { isStrongPassword, PASSWORD_MESSAGE } from '../utils/password.js'
 
 export const getProfile = async (req, res) => {
   try {
@@ -39,11 +40,8 @@ export const changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/
-    if (!passwordRegex.test(newPassword)) {
-      return res.status(400).json({
-        message: 'Password must be at least 8 characters with uppercase, lowercase, number and special character'
-      })
+    if (!isStrongPassword(newPassword)) {
+      return res.status(400).json({ message: PASSWORD_MESSAGE })
     }
 
     const user = await User.findById(req.user.id)
