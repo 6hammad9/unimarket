@@ -253,7 +253,7 @@ export default function Admin() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm text-gray-900 truncate">{listing.title}</p>
-                          <p className="text-xs text-gray-400">Rs {listing.price} · {listing.seller?.name}</p>
+                          <p className="text-xs text-gray-400">EUR {listing.price} · {listing.seller?.name}</p>
                         </div>
                         {listing.sold && <span className="text-xs bg-red-100 text-red-500 px-2 py-0.5 rounded-full ml-auto flex-shrink-0">Sold</span>}
                       </button>
@@ -371,7 +371,7 @@ export default function Admin() {
                               value={editingListing.title} onChange={e => setEditingListing({ ...editingListing, title: e.target.value })} />
                           </div>
                           <div>
-                            <label className="text-xs text-gray-400 mb-1 block">Price (Rs)</label>
+                            <label className="text-xs text-gray-400 mb-1 block">Price (EUR)</label>
                             <input type="number" className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm"
                               value={editingListing.price} onChange={e => setEditingListing({ ...editingListing, price: e.target.value })} />
                           </div>
@@ -413,7 +413,7 @@ export default function Admin() {
                             {listing.sold && <span className="text-xs bg-red-100 text-red-500 px-2 py-0.5 rounded-full flex-shrink-0">Sold</span>}
                             {listing.isFeatured && <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full flex-shrink-0">★ Featured</span>}
                           </div>
-                          <p className="text-sm text-blue-600 font-medium">Rs {listing.price}</p>
+                          <p className="text-sm text-blue-600 font-medium">EUR {listing.price}</p>
                           <p className="text-xs text-gray-400 capitalize">
                             {listing.category} · {listing.seller?.name} · {listing.seller?.email}
                           </p>
