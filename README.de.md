@@ -34,6 +34,8 @@ npm install
 npm run dev
 ```
 
+Die Website läuft dann auf http://localhost:5173 und erwartet das Backend auf Port 5000. Für Links in E-Mails `CLIENT_URL=http://localhost:5173` setzen.
+
 Das Backend liest diese Einstellungen aus einer `.env`-Datei: `MONGO_URI`, `JWT_SECRET`, `PORT`, `CLIENT_URL`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `RESEND_API_KEY`. Diese Datei nie veröffentlichen.
 
 ## Aufbau
