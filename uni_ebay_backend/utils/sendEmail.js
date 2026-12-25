@@ -4,9 +4,16 @@ import { Resend } from 'resend'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
+// Resend does not throw when an email fails, it only returns the error.
+// So both functions below return true when the email went out and false when not.
+const wasSent = ({ error }) => {
+  if (error) console.error('Email not sent:', error.message) // see the logs on Render
+  return !error
+}
+
 export const sendVerificationEmail = async (email, token) => {
   const url = `${process.env.CLIENT_URL}/verify/${token}`
-  await resend.emails.send({
+  const result = await resend.emails.send({
     from: 'UniMarket <noreply@rntechnicalservices.com>',
     to: email,
     subject: 'Verify your UniMarket account',
@@ -21,11 +28,12 @@ export const sendVerificationEmail = async (email, token) => {
       </div>
     `
   })
+  return wasSent(result)
 }
 
 export const sendResetEmail = async (email, token) => {
   const url = `${process.env.CLIENT_URL}/reset-password/${token}`
-  await resend.emails.send({
+  const result = await resend.emails.send({
     from: 'UniMarket <noreply@rntechnicalservices.com>',
     to: email,
     subject: 'Reset your UniMarket password',
@@ -40,5 +48,6 @@ export const sendResetEmail = async (email, token) => {
       </div>
     `
   })
+  return wasSent(result)
 }
 

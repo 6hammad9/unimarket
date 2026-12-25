@@ -5,6 +5,8 @@ import User from '../models/User.js'
 import { sendVerificationEmail, sendResetEmail } from '../utils/sendEmail.js'
 import { isStrongPassword, PASSWORD_MESSAGE } from '../utils/password.js'
 
+const EMAIL_FAILED = 'The email could not be sent. Please try again in a few minutes.'
+
 export const register = async (req, res) => {
   try {
     const { name, email, password, phone, university } = req.body
@@ -43,7 +45,8 @@ if (existingUser && !existingUser.isVerified) {
   existingUser.verificationTokenExpiry = verificationTokenExpiry
   await existingUser.save()
 
-  await sendVerificationEmail(email, verificationToken)
+  const sent = await sendVerificationEmail(email, verificationToken)
+  if (!sent) return res.status(500).json({ message: EMAIL_FAILED })
 
   return res.json({ message: 'Verification email resent! Please check your inbox.' })
 }
@@ -66,7 +69,8 @@ if (existingUser && !existingUser.isVerified) {
   verificationToken,
   verificationTokenExpiry
 })
-    await sendVerificationEmail(email, verificationToken)
+    const sent = await sendVerificationEmail(email, verificationToken)
+    if (!sent) return res.status(500).json({ message: EMAIL_FAILED })
 
     res.json({ message: 'Registration successful! Please check your email to verify your account.' })
 
@@ -145,7 +149,8 @@ export const forgotPassword = async (req, res) => {
     await user.save()
 
     // Always to the address saved in the account, never to an address from the request
-    await sendResetEmail(user.email, resetToken)
+    const sent = await sendResetEmail(user.email, resetToken)
+    if (!sent) return res.status(500).json({ message: EMAIL_FAILED })
 
     res.json({ message: 'Password reset link sent to your email.' })
 
