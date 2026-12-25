@@ -21,6 +21,7 @@ app.use(cors({
     'http://localhost:5173', // frontend on your own computer (npm run dev)
     'https://unimarket-xi.vercel.app'
   ],
+  exposedHeaders: ['X-Total-Count'], // the number of listings, see listingController.js
   credentials: true
 }))
 

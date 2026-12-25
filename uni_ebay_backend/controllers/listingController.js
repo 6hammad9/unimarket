@@ -9,10 +9,14 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 })
 
-// Get all listings
+const LISTINGS_PER_REQUEST = 20
+
+// Get listings, 20 per request. ?skip=20 sends the next 20, and so on.
+// The header X-Total-Count says how many there are in total.
 export const getListings = async (req, res) => {
   try {
     const { category, search, university, city } = req.query
+    const skip = Math.max(parseInt(req.query.skip) || 0, 0)
 
     let filter = { sold: false }
     if (category) filter.category = category
@@ -25,11 +29,17 @@ export const getListings = async (req, res) => {
       filter.university = { $in: unis.map(u => u._id) }
     }
 
-    const listings = await Listing.find(filter)
-      .populate('seller', 'name') // public route: never send email or phone
-      .populate('university', 'name city')
-      .sort({ isFeatured: -1, createdAt: -1 })
+    const [listings, total] = await Promise.all([
+      Listing.find(filter)
+        .populate('seller', 'name') // public route: never send email or phone
+        .populate('university', 'name city')
+        .sort({ isFeatured: -1, createdAt: -1, _id: -1 }) // the same order as the index in models/Listing.js
+        .skip(skip)
+        .limit(LISTINGS_PER_REQUEST),
+      Listing.countDocuments(filter)
+    ])
 
+    res.set('X-Total-Count', String(total))
     res.json(listings)
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message })

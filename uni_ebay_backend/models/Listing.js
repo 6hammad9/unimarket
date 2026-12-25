@@ -16,4 +16,8 @@ const listingSchema = new mongoose.Schema({
   sold: { type: Boolean, default: false },
 }, { timestamps: true })
 
+// So that the database finds the newest listings, and the listings of one seller, without reading all
+listingSchema.index({ sold: 1, isFeatured: -1, createdAt: -1, _id: -1 })
+listingSchema.index({ seller: 1, createdAt: -1 })
+
 export default mongoose.model('Listing', listingSchema)

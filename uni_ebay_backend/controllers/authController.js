@@ -50,7 +50,7 @@ if (existingUser && !existingUser.isVerified) {
 
     // If user exists and is verified
     if (existingUser && existingUser.isVerified) {
-      return res.status(400).json({ message: 'Email already registered. Please login.' })
+      return res.status(400).json({ message: 'This email is already registered. Please log in.' })
     }
 
     const hashed = await bcrypt.hash(password, 10)
@@ -103,14 +103,14 @@ export const login = async (req, res) => {
     const { email, password } = req.body
 
     const user = await User.findOne({ email })
-    if (!user) return res.status(400).json({ message: 'Invalid credentials' })
+    if (!user) return res.status(400).json({ message: 'Wrong email or password' })
 
     if (!user.isVerified) {
       return res.status(400).json({ message: 'Please verify your email before logging in' })
     }
 
     const match = await bcrypt.compare(password, user.password)
-    if (!match) return res.status(400).json({ message: 'Invalid credentials' })
+    if (!match) return res.status(400).json({ message: 'Wrong email or password' })
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' })
 res.json({
