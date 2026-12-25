@@ -10,7 +10,7 @@ Ein Marktplatz, auf dem Studierende einer Hochschule gebrauchte Dinge auf dem Ca
 
 - Registrierung mit E-Mail-Bestätigung und Zurücksetzen des Passworts
 - Anzeigen mit Fotos in fünf Kategorien: Bücher, Elektronik, Kleidung, Möbel, Sonstiges
-- Suche, Produktseiten und Nachrichten zwischen Käufer- und Verkäuferseite
+- Suche und Produktseiten; die Telefonnummer ist nur nach der Anmeldung sichtbar, der Kontakt läuft direkt per Anruf oder WhatsApp
 - Übersicht der eigenen Anzeigen und ein Verwaltungsbereich
 - Konten, die nicht innerhalb von 24 Stunden bestätigt werden, werden automatisch gelöscht
 

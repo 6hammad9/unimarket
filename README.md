@@ -10,7 +10,7 @@ A marketplace where students of a university buy and sell used things on campus.
 
 - Registration with email verification and password reset
 - Listings with photos in five categories: books, electronics, clothing, furniture, other
-- Search, product pages and messages between buyer and seller
+- Search and product pages; the seller's phone number is visible only after login, and buyers call or use WhatsApp
 - Dashboard for your own listings and an admin area
 - Accounts that are not verified within 24 hours are deleted automatically
 
