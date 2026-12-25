@@ -14,12 +14,13 @@ import AdminRoute from './components/AdminRoute'
 import Admin from './pages/Admin'
 import Contact from './pages/Contact'
 import Profile from './pages/Profile'
-
-
-
+import NotFound from './pages/NotFound'
+import ScrollToTop from './components/ScrollToTop'
 
 export default function App() {
   return (
+    <>
+    <ScrollToTop />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/browse" element={<Browse />} />
@@ -45,6 +46,8 @@ export default function App() {
       <Route path="/dashboard" element={
         <ProtectedRoute><Dashboard /></ProtectedRoute>
       } />
+      <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   )
 }

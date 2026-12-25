@@ -1,0 +1,67 @@
+/* ─── Dark green area with the search: home page and browse page ── */
+.band {
+  background: var(--ink);
+  color: white;
+  padding: 10px 0 26px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 6px 0 16px;
+  background: white;
+  border-radius: 12px;
+  color: var(--gray);
+}
+
+.search:focus-within { box-shadow: 0 0 0 3px var(--mint); }
+.search svg { flex-shrink: 0; }
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 16px;
+  color: var(--ink);
+  background: none;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--gray);
+  opacity: 1;
+}
+
+/* ─── Footer ────────────────────────────────────────────────── */
+.footer {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--gray);
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+
+.footer span { margin-right: auto; }
+
+.footer a {
+  padding: 4px 0;
+  text-decoration: none;
+}
+
+.footer a:hover { color: var(--teal); }
+
+@media (max-width: 600px) {
+  .band { padding: 4px 0 18px; }
+  .search { height: 50px; padding-left: 14px; }
+  .footer { margin-top: 48px; }
+  .footer-inner { gap: 18px; }
+}

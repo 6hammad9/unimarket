@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { PiCheckCircleDuotone, PiLinkBreakDuotone } from 'react-icons/pi'
+import FormPage from '../components/FormPage'
 import api from '../api/axios'
 
 export default function VerifyEmail() {
@@ -7,55 +9,35 @@ export default function VerifyEmail() {
   const [status, setStatus] = useState('loading')
 
   useEffect(() => {
-    const verify = async () => {
-      try {
-        const res = await api.get(`/auth/verify/${token}`)
-        console.log('verify response:', res.data)
-        setStatus('success')
-      } catch (err) {
-        console.log('verify error:', err.response?.data)
-        setStatus('error')
-      }
-    }
-    verify()
+    api.get(`/auth/verify/${token}`)
+      .then(() => setStatus('success'))
+      .catch((err) => setStatus(err.response ? 'wrong link' : 'no answer'))
   }, [token])
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white p-8 rounded-2xl shadow-sm w-full max-w-md text-center">
-        {status === 'loading' && (
-          <p className="text-gray-500">Verifying your email...</p>
-        )}
-        {status === 'success' && (
-          <>
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-green-600 text-2xl">✓</span>
-            </div>
-            <h1 className="text-2xl font-medium mb-2">Email verified!</h1>
-            <p className="text-gray-500 text-sm mb-6">Your account is now active.</p>
-            <Link
-              to="/login"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition"
-            >
-              Go to login
-            </Link>
-          </>
-        )}
-        {status === 'error' && (
-          <>
-            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-red-600 text-2xl">✗</span>
-            </div>
-            <h1 className="text-2xl font-medium mb-2">Invalid link</h1>
-            <p className="text-gray-500 text-sm mb-6">
-              This verification link is invalid or has already been used.
-            </p>
-            <Link to="/register" className="text-blue-600 hover:underline text-sm">
-              Register again
-            </Link>
-          </>
-        )}
+  if (status === 'loading') return <FormPage title="One moment" text="We are checking your link." />
+
+  if (status === 'success') return (
+    <FormPage Icon={PiCheckCircleDuotone} title="Email verified" text="Your account is active. You can log in now.">
+      <div className="form-page-buttons">
+        <Link to="/login" className="btn btn-ink">Log in</Link>
       </div>
-    </div>
+    </FormPage>
+  )
+
+  if (status === 'no answer') return (
+    <FormPage title="The server did not answer" text="Please open the link again in a moment." />
+  )
+
+  return (
+    <FormPage
+      Icon={PiLinkBreakDuotone}
+      title="This link does not work"
+      text="It is wrong, too old, or you have used it before. If you have used it before, you can log in."
+    >
+      <div className="form-page-buttons">
+        <Link to="/login" className="btn btn-ink">Log in</Link>
+        <Link to="/register" className="btn btn-line">Register again</Link>
+      </div>
+    </FormPage>
   )
 }

@@ -1,5 +1,5 @@
-import { createContext, useContext, useState } from 'react'
-
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import api from '../api/axios'
 
 const AuthContext = createContext()
 
@@ -25,13 +25,27 @@ const updateUser = (updatedUser) => {
     localStorage.setItem('token', tokenData)
   }
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null)
     setToken(null)
 
     localStorage.removeItem('user')
     localStorage.removeItem('token')
-  }
+  }, [])
+
+  // A login is valid for 7 days. Ask the API whether the saved one still works. Without
+  // this, the dashboard would just look empty after 7 days instead of asking for a login.
+  useEffect(() => {
+    if (!token) return
+    let stillWanted = true // false as soon as there is a newer login
+
+    api.get('/users/profile', { headers: { Authorization: `Bearer ${token}` } })
+      .catch((err) => {
+        if (stillWanted && err.response?.status === 401) logout()
+      })
+
+    return () => { stillWanted = false }
+  }, [token, logout])
 
   return (
     <AuthContext.Provider value={{ user, token, login, logout, updateUser }}>

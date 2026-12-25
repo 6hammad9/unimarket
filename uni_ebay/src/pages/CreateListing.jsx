@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import Navbar from '../components/Navbar'
+import { PiCameraDuotone, PiXBold } from 'react-icons/pi'
+import FormPage from '../components/FormPage'
+import Field from '../components/Field'
 import { useAuth } from '../context/AuthContext'
 import api from '../api/axios'
+import { CATEGORIES, categoryName } from '../utils/categories'
 
-const CATEGORIES = ['books', 'electronics', 'clothing', 'furniture', 'other']
+// The same limits as in the backend (utils/cloudinary.js)
+const MAX_PHOTOS = 5
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_PHOTO_SIZE = 5 * 1024 * 1024
 
 export default function CreateListing() {
   const { token } = useAuth()
@@ -16,216 +22,138 @@ export default function CreateListing() {
     price: '',
     category: 'books',
   })
-  const [images, setImages] = useState([])
-  const [previews, setPreviews] = useState([])
-  const [uploading, setUploading] = useState(false)
+  const [photos, setPhotos] = useState([]) // { file, url }, the url is only for the preview
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [progress, setProgress] = useState('') // text on the button while something is sent
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  const handleImageChange = (e) => {
+  const handleAddPhotos = (e) => {
     const files = Array.from(e.target.files)
-    if (files.length > 5) {
-      return setError('Maximum 5 images allowed')
+    e.target.value = '' // so that the same photo can be chosen again
+    if (photos.length + files.length > MAX_PHOTOS) {
+      return setError(`You can add up to ${MAX_PHOTOS} photos.`)
     }
-    setImages(files)
-    setPreviews(files.map(file => URL.createObjectURL(file)))
-  }
-
-  const removeImage = (index) => {
-    const newImages = images.filter((_, i) => i !== index)
-    const newPreviews = previews.filter((_, i) => i !== index)
-    setImages(newImages)
-    setPreviews(newPreviews)
+    const wrongType = files.find(file => !PHOTO_TYPES.includes(file.type))
+    if (wrongType) return setError(`"${wrongType.name}" is not a JPG, PNG or WEBP photo.`)
+    const tooBig = files.find(file => file.size > MAX_PHOTO_SIZE)
+    if (tooBig) return setError(`"${tooBig.name}" is larger than 5 MB.`)
+    setError('')
+    setPhotos([...photos, ...files.map(file => ({ file, url: URL.createObjectURL(file) }))])
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    setLoading(true)
+    const headers = { Authorization: `Bearer ${token}` }
 
     try {
-      let imageUrls = []
+      let images = []
 
-      // Upload images first if any
-      if (images.length > 0) {
-        setUploading(true)
+      // The photos first, because the listing needs their addresses
+      if (photos.length > 0) {
+        setProgress('Uploading photos...')
         const formData = new FormData()
-        images.forEach(img => formData.append('images', img))
-
-        const uploadRes = await api.post('/upload', formData, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'multipart/form-data'
-          }
-        })
-        imageUrls = uploadRes.data.urls
-        setUploading(false)
+        photos.forEach(photo => formData.append('images', photo.file))
+        const res = await api.post('/upload', formData, { headers })
+        images = res.data.urls
       }
 
-      // Create listing with image URLs
-      await api.post(
-        '/listings',
-        { ...form, price: Number(form.price), images: imageUrls },
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
-
+      setProgress('Posting...')
+      await api.post('/listings', { ...form, price: Number(form.price), images }, { headers })
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not create listing')
-      setUploading(false)
-    } finally {
-      setLoading(false)
+      setError(err.response?.data?.message || 'The server did not answer. Please try again.')
+      setProgress('')
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-
-      <div className="max-w-2xl mx-auto px-6 py-10">
-        <h1 className="text-3xl font-semibold text-gray-900 mb-2">Create a listing</h1>
-        <p className="text-gray-500 text-sm mb-8">Fill in the details to post your item for sale.</p>
-
-        {error && (
-          <div className="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-lg mb-6">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-gray-100 p-6 flex flex-col gap-5">
-
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">Title</label>
-            <input
-              type="text"
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="e.g. Calculus Textbook 3rd Edition"
-              required
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">Description</label>
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              placeholder="Describe the condition, any defects, reason for selling..."
-              required
-              rows={4}
-              className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-1 block">Price (EUR)</label>
-              <input
-                type="number"
-                name="price"
-                value={form.price}
-                onChange={handleChange}
-                placeholder="500"
-                required
-                min="0"
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-700 mb-1 block">Category</label>
-              <select
-                name="category"
-                value={form.category}
-                onChange={handleChange}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Image upload */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Photos <span className="text-gray-400 font-normal">(up to 5)</span>
-            </label>
-
-            <label className="block cursor-pointer">
-              <div className="border-2 border-dashed border-gray-200 rounded-xl p-6 text-center hover:border-blue-400 transition">
-                <p className="text-gray-400 text-sm">Click to upload photos</p>
-                <p className="text-gray-300 text-xs mt-1">JPG, PNG, WEBP up to 5MB each</p>
+    <FormPage title="Sell something">
+      <form onSubmit={handleSubmit}>
+        <div className="field">
+          <div className="field-label">Photos</div>
+          <div className="photos">
+            {photos.map((photo, i) => (
+              <div key={photo.url} className="photo">
+                <img src={photo.url} alt={`Photo ${i + 1}`} />
+                <button
+                  type="button"
+                  aria-label={`Remove photo ${i + 1}`}
+                  onClick={() => setPhotos(photos.filter(p => p !== photo))}
+                >
+                  <PiXBold size={13} />
+                </button>
               </div>
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleImageChange}
-                className="hidden"
-              />
-            </label>
-
-            {/* Previews */}
-            {previews.length > 0 && (
-              <div className="flex gap-3 mt-3 flex-wrap">
-                {previews.map((src, i) => (
-                  <div key={i} className="relative w-20 h-20">
-                    <img
-                      src={src}
-                      alt=""
-                      className="w-full h-full object-cover rounded-lg border border-gray-100"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removeImage(i)}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full text-xs flex items-center justify-center"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
+            ))}
+            {photos.length < MAX_PHOTOS && (
+              <label className="photo-add">
+                <PiCameraDuotone size={30} />
+                Add
+                <input
+                  type="file"
+                  aria-label="Add photos"
+                  accept={PHOTO_TYPES.join()}
+                  multiple
+                  onChange={handleAddPhotos}
+                  className="sr-only"
+                />
+              </label>
             )}
           </div>
-
-          {/* Tips */}
-          <div className="bg-blue-50 rounded-xl p-4">
-            <p className="text-sm font-medium text-blue-700 mb-2">Tips for a great listing</p>
-            <ul className="text-xs text-blue-600 flex flex-col gap-1">
-              <li>• Use clear photos taken in good lighting</li>
-              <li>• Be honest about the condition of the item</li>
-              <li>• Set a fair price — check similar listings first</li>
-              <li>• Respond to messages quickly</li>
-            </ul>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || uploading}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg text-sm transition disabled:opacity-50"
-          >
-            {uploading ? 'Uploading images...' : loading ? 'Posting...' : 'Post listing'}
-          </button>
-
-        </form>
-      </div>
-
-      <footer className="border-t border-gray-100 mt-20">
-        <div className="max-w-6xl mx-auto px-6 py-8 text-center text-sm text-gray-400">
-          © 2026 UniMarket. Made for students, by students.
+          <p className="hint">Up to {MAX_PHOTOS} photos. The first one is shown in the list.</p>
         </div>
-      </footer>
-    </div>
+
+        <Field
+          id="title"
+          name="title"
+          label="Title"
+          type="text"
+          placeholder="Calculus textbook, 3rd edition"
+          value={form.title}
+          onChange={handleChange}
+          required
+        />
+
+        <div className="field-row">
+          <Field id="category" name="category" label="Category" as="select" value={form.category} onChange={handleChange}>
+            {CATEGORIES.map(category => (
+              <option key={category} value={category}>{categoryName(category)}</option>
+            ))}
+          </Field>
+          <Field
+            id="price"
+            name="price"
+            label="Price in €"
+            type="number"
+            min="0"
+            step="0.01"
+            value={form.price}
+            onChange={handleChange}
+            required
+          />
+        </div>
+
+        <Field
+          id="description"
+          name="description"
+          label="Description"
+          as="textarea"
+          rows={5}
+          placeholder="How old is it? Does everything work?"
+          value={form.description}
+          onChange={handleChange}
+          required
+        />
+
+        {error && <p className="notice notice-red" role="alert">{error}</p>}
+
+        <button type="submit" className="btn btn-ink" disabled={progress !== ''}>
+          {progress || 'Post listing'}
+        </button>
+      </form>
+    </FormPage>
   )
 }

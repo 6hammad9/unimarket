@@ -1,3 +1,140 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Colours for all pages. Every text colour has a contrast of at least 4.5. */
+:root {
+  --ink: #0D3D3A;        /* dark green: text, menu bar, main buttons */
+  --ink-hover: #18554F;
+  --mint: #2DD4BF;       /* accent on dark green */
+  --mint-hover: #5EEAD4;
+  --teal: #0F766E;       /* links and icons on white */
+  --gray: #566965;       /* less important text */
+  --line: #DCE5E2;       /* borders */
+  --soft: #F3F7F5;       /* light areas */
+  --red: #B3261E;        /* errors, delete */
+}
+
+/* Each category has its own quiet colour: on the home page and for listings without a photo */
+.tint-books       { --tint: #F5EFE4; --tint-ink: #8A6426; }
+.tint-electronics { --tint: #E8EEF6; --tint-ink: #3D6592; }
+.tint-clothing    { --tint: #F6EBED; --tint-ink: #A14E60; }
+.tint-furniture   { --tint: #ECF2E4; --tint-ink: #587A34; }
+.tint-other       { --tint: #E6F1EF; --tint-ink: #2F736B; }
+
+/* ─── Basics ────────────────────────────────────────────────── */
+body {
+  color: var(--ink);
+  background: white;
+}
+
+/* The footer stays at the bottom, also on short pages */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+h1, h2, h3 {
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; }
+
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.link {
+  color: var(--teal);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(15, 118, 110, 0.35);
+  text-underline-offset: 3px;
+}
+
+.link:hover { text-decoration-color: var(--teal); }
+
+/* ─── Buttons ───────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ink { background: var(--ink); color: white; }
+.btn-ink:hover:not(:disabled) { background: var(--ink-hover); }
+
+.btn-mint { background: var(--mint); color: var(--ink); }
+.btn-mint:hover { background: var(--mint-hover); }
+
+.btn-line { background: white; border-color: var(--line); color: var(--ink); }
+.btn-line:hover:not(:disabled) { border-color: var(--teal); }
+
+.btn-red { background: white; border-color: var(--line); color: var(--red); }
+.btn-red:hover:not(:disabled) { border-color: var(--red); }
+
+.btn-small {
+  min-height: 38px;
+  padding: 7px 14px;
+  font-size: 14px;
+}
+
+/* ─── Messages after an action ──────────────────────────────── */
+.notice {
+  margin-bottom: 18px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #E3F1EE;
+  color: #0B5A53;
+  font-size: 15px;
+}
+
+.notice-red {
+  background: #FBEBE9;
+  color: var(--red);
+}
+
+@media (max-width: 600px) {
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,116 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--ink);
+  color: white;
+}
+
+.navbar-inner {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 20px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.navbar-logo svg { color: var(--mint); }
+
+.navbar-links,
+.navbar-account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navbar-links { flex: 1; }
+.navbar-account { margin-right: 8px; }
+
+.navbar-links a,
+.navbar-account a:not(.navbar-user),
+.navbar-account button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-links a:hover,
+.navbar-account a:not(.navbar-user):hover,
+.navbar-account button:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.navbar-links a.active { color: var(--mint); }
+
+.navbar-user {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+}
+
+.navbar-user:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* ─── Phones ────────────────────────────────────────────────── */
+.navbar-menu,
+.drawer { display: none; }
+
+@media (max-width: 768px) {
+  .navbar-inner { height: 58px; }
+  .navbar-logo { margin-right: auto; }
+  .navbar-links, .navbar-account { display: none; }
+
+  .navbar-menu {
+    display: flex;
+    padding: 8px;
+    margin-right: -8px;
+  }
+
+  .drawer {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding: 4px 0 14px;
+    background: var(--ink);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 16px 28px rgba(13, 61, 58, 0.3);
+  }
+
+  .drawer a,
+  .drawer button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 13px 18px;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .drawer svg { color: var(--mint); }
+  .drawer a.active { color: var(--mint); }
+}
