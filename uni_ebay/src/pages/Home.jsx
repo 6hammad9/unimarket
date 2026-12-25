@@ -251,7 +251,7 @@ export default function Home() {
                 Ready to buy<br />or <em>sell something?</em>
               </h2>
               <p className="home-cta-sub">
-                Join thousands of students already using CampusExchange to buy, sell and connect on campus.
+                Buy, sell and connect on campus.
               </p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12, flexShrink: 0 }}>
@@ -270,10 +270,10 @@ export default function Home() {
       <footer className="home-footer">
         <div className="home-footer-inner">
           <div className="home-footer-logo">
-            Campus<span>Exchange</span>
+            Uni<span>Market</span>
           </div>
           <div className="home-footer-copy">
-            © 2026 CampusExchange — Made for students, by students
+            © 2026 UniMarket — Made for students, by students
           </div>
           <div className="home-footer-links">
             <Link to="/browse" className="home-footer-link">Browse</Link>

@@ -187,7 +187,7 @@ export default function Dashboard() {
       </div>
 
       <footer className="dash-footer">
-        © 2026 CAMPUSEXCHANGE — MADE FOR STUDENTS, BY STUDENTS
+        © 2026 UNIMARKET — MADE FOR STUDENTS, BY STUDENTS
       </footer>
     </div>
   )

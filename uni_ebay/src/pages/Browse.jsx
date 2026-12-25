@@ -332,7 +332,7 @@ export default function Browse() {
       </div>
 
       <footer className="browse-footer">
-        © 2026 CAMPUSEXCHANGE — MADE FOR STUDENTS, BY STUDENTS
+        © 2026 UNIMARKET — MADE FOR STUDENTS, BY STUDENTS
       </footer>
     </div>
   )

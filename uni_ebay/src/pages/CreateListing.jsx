@@ -223,7 +223,7 @@ export default function CreateListing() {
 
       <footer className="border-t border-gray-100 mt-20">
         <div className="max-w-6xl mx-auto px-6 py-8 text-center text-sm text-gray-400">
-          © 2026 CampusExchange. Made for students, by students.
+          © 2026 UniMarket. Made for students, by students.
         </div>
       </footer>
     </div>

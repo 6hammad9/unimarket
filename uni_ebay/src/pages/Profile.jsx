@@ -354,7 +354,7 @@ export default function Profile() {
       </div>
 
       <footer style={{ borderTop: '1px solid #D4EEEB', padding: '28px 32px', textAlign: 'center', fontSize: 11, color: '#9BBAB8', letterSpacing: '0.06em', background: '#EDF7F6' }}>
-        © 2026 CAMPUSEXCHANGE — MADE FOR STUDENTS, BY STUDENTS
+        © 2026 UNIMARKET — MADE FOR STUDENTS, BY STUDENTS
       </footer>
     </div>
   )

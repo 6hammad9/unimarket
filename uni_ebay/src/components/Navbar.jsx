@@ -297,7 +297,7 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link to="/" className="navbar-logo" onClick={close}>
-            Campus<span>Exchange</span>
+            Uni<span>Market</span>
           </Link>
 
           {/* Desktop links */}

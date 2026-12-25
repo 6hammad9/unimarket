@@ -72,7 +72,7 @@ export default function Register() {
       {/* Left panel */}
       <div className="auth-left">
         <Link to="/" className="auth-left-logo">
-          Campus<span>Exchange</span>
+          Uni<span>Market</span>
         </Link>
 
         <div className="auth-left-content">
@@ -104,7 +104,7 @@ export default function Register() {
         </div>
 
         <div className="auth-left-footer">
-          © 2026 CAMPUSEXCHANGE
+          © 2026 UNIMARKET
         </div>
       </div>
 
