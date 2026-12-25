@@ -31,7 +31,9 @@ export default function ProductDetail() {
   useEffect(() => {
     const fetch = async () => {
       try {
-        const res = await api.get(`/listings/${id}`)
+        // The API sends the seller's phone only when a valid token comes with the request
+        const headers = token ? { Authorization: `Bearer ${token}` } : {}
+        const res = await api.get(`/listings/${id}`, { headers })
         setListing(res.data)
       } catch (err) {
         console.error(err)
@@ -40,7 +42,7 @@ export default function ProductDetail() {
       }
     }
     fetch()
-  }, [id])
+  }, [id, token])
 
   const handleMarkSold = async () => {
     setMarkingSold(true)
@@ -215,15 +217,19 @@ export default function ProductDetail() {
           {/* Contact seller — not owner, not sold */}
           {!isOwner && !listing.sold && (
             <div className="pd-card">
-              {user ? (
+              {user && listing.seller?.phone ? (
                 <>
                   <div className="pd-card-label">Contact seller</div>
-                  <div className="pd-phone">📞 {listing.seller?.phone}</div>
+                  <div className="pd-phone">📞 {listing.seller.phone}</div>
                   <div className="pd-phone-hint">WhatsApp or call directly</div>
                 </>
               ) : (
                 <div className="pd-login-prompt">
-                  <p>Login to see the seller's phone number</p>
+                  <p>
+                    {user
+                      ? 'Your login has expired. Log in again to see the phone number'
+                      : "Login to see the seller's phone number"}
+                  </p>
                   <Link to="/login" className="pd-btn-cta">
                     Login to contact →
                   </Link>
@@ -244,7 +250,7 @@ export default function ProductDetail() {
       </div>
 
       <footer className="pd-footer">
-        © 2026 CAMPUSEXCHANGE — MADE FOR STUDENTS, BY STUDENTS
+        © 2026 UNIMARKET — MADE FOR STUDENTS, BY STUDENTS
       </footer>
     </div>
   )

@@ -25,7 +25,7 @@ export const getListings = async (req, res) => {
     }
 
     const listings = await Listing.find(filter)
-      .populate('seller', 'name email phone')
+      .populate('seller', 'name') // public route: never send email or phone
       .populate('university', 'name city')
       .sort({ isFeatured: -1, createdAt: -1 })
 
@@ -35,11 +35,11 @@ export const getListings = async (req, res) => {
   }
 }
 
-// Get single listing
+// Get single listing (public). Only logged-in users get the seller's phone, nobody gets the email.
 export const getListing = async (req, res) => {
   try {
     const listing = await Listing.findById(req.params.id)
-      .populate('seller', 'name email phone')
+      .populate('seller', req.user ? 'name phone' : 'name')
       .populate('university', 'name city')
 
     if (!listing) return res.status(404).json({ message: 'Listing not found' })

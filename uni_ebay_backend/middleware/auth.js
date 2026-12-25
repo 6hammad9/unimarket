@@ -13,6 +13,20 @@ export const protect = (req, res, next) => {
   }
 }
 
+// For public routes: reads the token if there is one, but never blocks the request.
+// No token, or an invalid or expired one, means the visitor is treated as a guest.
+export const optionalAuth = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1]
+  if (token) {
+    try {
+      req.user = jwt.verify(token, process.env.JWT_SECRET)
+    } catch {
+      // not logged in: continue as guest
+    }
+  }
+  next()
+}
+
 export const adminOnly = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id)
